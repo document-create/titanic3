@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>아이리스 품종 마스터 및 퀴즈 대시보드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        <header class="bg-blue-600 p-6 text-white text-center">
+            <h1 class="text-3xl font-bold">아이리스(Iris) 심화 퀴즈 마스터</h1>
+            <p class="mt-2 opacity-90">수치 분석과 텍스트 설명을 결합하여 품종을 마스터하세요!</p>
+        </header>
+
+        <!-- 상세 학습 가이드 -->
+        <section class="p-6">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 border-l-4 border-blue-600 pl-3">품종별 특징 정밀 분석</h2>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="border rounded-xl p-4 bg-blue-50" id="desc-setosa">
+                    <h3 class="font-bold text-blue-800 text-lg">Setosa (세토사)</h3>
+                    <p class="text-sm mt-2 text-slate-600">꽃잎(Petal)이 매우 작고(1~2cm), 꽃받침(Sepal) 너비가 상대적으로 넓습니다. 데이터상 가장 작고 뚜렷한 특징을 가집니다.</p>
+                </div>
+                <div class="border rounded-xl p-4 bg-green-50" id="desc-versicolor">
+                    <h3 class="font-bold text-green-800 text-lg">Versicolor (버시컬러)</h3>
+                    <p class="text-sm mt-2 text-slate-600">중간 크기의 품종입니다. 꽃잎 길이는 3~5cm, 꽃받침 길이는 5~6cm 정도이며, 가장 평균적인 모습을 보입니다.</p>
+                </div>
+                <div class="border rounded-xl p-4 bg-purple-50" id="desc-virginica">
+                    <h3 class="font-bold text-purple-800 text-lg">Virginica (버지니카)</h3>
+                    <p class="text-sm mt-2 text-slate-600">전반적으로 수치가 가장 큽니다. 꽃잎 길이가 5cm를 넘고, 꽃받침 길이도 6cm 이상인 대형 품종입니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 퀴즈 섹션 (수치 + 텍스트 혼합) -->
+        <section class="p-6 bg-slate-100 border-t">
+            <div id="quiz-box" class="bg-white border-2 border-blue-200 p-6 rounded-xl shadow-inner text-center">
+                <p id="quiz-type" class="text-sm font-bold text-blue-500 uppercase mb-2">데이터 분석 퀴즈</p>
+                <div id="question-area" class="bg-slate-50 p-6 rounded-lg mb-6 border border-slate-200 text-slate-800 font-bold text-lg">
+                    <!-- 문제가 여기에 표시됩니다 -->
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <button onclick="checkAnswer('Iris-setosa')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg">Setosa</button>
+                    <button onclick="checkAnswer('Iris-versicolor')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg">Versicolor</button>
+                    <button onclick="checkAnswer('Iris-virginica')" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-lg">Virginica</button>
+                </div>
+                <div id="result" class="mt-6 text-lg font-bold min-h-[3rem]"></div>
+            </div>
+            <button onclick="nextQuestion()" class="mt-4 w-full bg-slate-800 text-white py-3 rounded-xl hover:bg-slate-700 transition font-bold">다음 문제 보기</button>
+        </section>
+    </div>
+
+    <script>
+        const numericData = [
+            { sl: 5.1, sw: 3.5, pl: 1.4, pw: 0.2, species: 'Iris-setosa' },
+            { sl: 6.0, sw: 2.9, pl: 4.5, pw: 1.5, species: 'Iris-versicolor' },
+            { sl: 7.2, sw: 3.2, pl: 6.0, pw: 1.8, species: 'Iris-virginica' }
+        ];
+
+        const textData = [
+            { text: "꽃잎이 2cm 미만으로 매우 작고 꽃받침 너비가 넓은 품종은?", species: 'Iris-setosa' },
+            { text: "꽃잎과 꽃받침의 크기가 세토사와 버지니카의 중간 정도로 측정되는 품종은?", species: 'Iris-versicolor' },
+            { text: "꽃잎 길이가 5cm 이상이며, 아이리스 품종 중 전반적으로 가장 큰 수치를 보이는 품종은?", species: 'Iris-virginica' }
+        ];
+
+        let currentQuestion = {};
+        let isTextQuiz = false;
+
+        function nextQuestion() {
+            isTextQuiz = Math.random() > 0.5;
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = "";
+            
+            if (isTextQuiz) {
+                const q = textData[Math.floor(Math.random() * textData.length)];
+                currentQuestion = q;
+                document.getElementById('quiz-type').innerText = "텍스트 설명 퀴즈";
+                document.getElementById('question-area').innerText = q.text;
+            } else {
+                const q = numericData[Math.floor(Math.random() * numericData.length)];
+                currentQuestion = q;
+                document.getElementById('quiz-type').innerText = "데이터 분석 퀴즈";
+                document.getElementById('question-area').innerHTML = 
+                    `꽃받침: ${q.sl} x ${q.sw}cm <br> 꽃잎: ${q.pl} x ${q.pw}cm`;
+            }
+        }
+
+        function checkAnswer(guess) {
+            const resultDiv = document.getElementById('result');
+            if (guess === currentQuestion.species) {
+                resultDiv.innerHTML = `<span class="text-blue-600">정답입니다! 🎉</span>`;
+            } else {
+                resultDiv.innerHTML = `<span class="text-red-500">틀렸습니다! 정답은 ${currentQuestion.species.replace('Iris-', '')}입니다.</span>`;
+            }
+        }
+
+        nextQuestion();
+    </script>
+</body>
+</html>
